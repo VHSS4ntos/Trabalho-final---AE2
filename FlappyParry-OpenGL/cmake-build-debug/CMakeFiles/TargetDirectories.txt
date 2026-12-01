@@ -1,0 +1,3 @@
+/home/v/bk-Projeto Final/FlappyParry-OpenGL/cmake-build-debug/CMakeFiles/flappy_parry_gl.dir
+/home/v/bk-Projeto Final/FlappyParry-OpenGL/cmake-build-debug/CMakeFiles/edit_cache.dir
+/home/v/bk-Projeto Final/FlappyParry-OpenGL/cmake-build-debug/CMakeFiles/rebuild_cache.dir
