@@ -1,0 +1,8 @@
+# stb_image.h e biblioteca de terceiros (C), mas o Linguist do GitHub
+# o detecta como C++ por causa das guardas __cplusplus/extern "C".
+# Marcar como vendored remove o arquivo das estatisticas de linguagem.
+FlappyParry-OpenGL/stb/** linguist-vendored
+
+# Artefatos gerados pelo CMake nao sao codigo-fonte do projeto.
+FlappyParry-OpenGL/build/** linguist-vendored
+FlappyParry-OpenGL/cmake-build-debug/** linguist-vendored
