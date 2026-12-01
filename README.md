@@ -65,7 +65,6 @@ O sprite do jogador (`assets/sprite_sheet.png`) é copiado para junto do execut�
 | `F11` / `ALT+ENTER` | Tela cheia |
 | `ENTER` | Confirmar / nova partida |
 | `ESC` | Voltar |
-| `F2` | Salva um screenshot `flappy_parry.ppm` |
 
 No menu, use as setas ou `W`/`S` para escolher e `ENTER` para confirmar. Teclas `1` a `4` também selecionam uma opção diretamente. O nome aceita até 20 caracteres ASCII imprimíveis (a fonte bitmap não tem acentos). A tela cheia fica disponível a qualquer momento por `F11` / `ALT+ENTER`.
 

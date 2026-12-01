@@ -17,6 +17,6 @@ run: $(BIN)
 	./$(BIN)
 
 clean:
-	rm -f $(BIN) flappy_parry.ppm
+	rm -f $(BIN)
 
 .PHONY: all run clean

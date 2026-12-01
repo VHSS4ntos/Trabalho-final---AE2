@@ -5,7 +5,6 @@ FlappyParry-OpenGL/cmake-build-release/
 
 # Binario compilado
 FlappyParry-OpenGL/flappy_parry_gl
-FlappyParry-OpenGL/flappy_parry.ppm
 
 # IDE
 .idea/
