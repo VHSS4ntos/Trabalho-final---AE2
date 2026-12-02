@@ -34,6 +34,7 @@ endif ()
 add_executable(flappy_parry_gl
         src/main.c
         src/jogo.c
+        src/demo.c
         src/render.c
         src/desenho.c
         src/texturas.c

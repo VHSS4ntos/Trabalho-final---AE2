@@ -26,6 +26,7 @@ static SDL_AudioDeviceID dispositivo = 0;
 static Voz vozes[AUDIO_VOZES];
 static int mudo = 0;
 static int disponivel = 0;
+static int simulando = 0;
 
 static float ruido(unsigned int *s) {
     unsigned int x = *s ? *s : 0x1234567u;
@@ -124,8 +125,12 @@ void audio_encerrar(void) {
     disponivel = 0;
 }
 
+void audio_modo_simulacao(int ativo) {
+    simulando = ativo;
+}
+
 void audio_tocar(SomJogo s) {
-    if (!disponivel || mudo) return;
+    if (!disponivel || mudo || simulando) return;
     switch (s) {
         case SOM_PULO:
             adicionar(ONDA_QUADRADA, 540.0f, 300.0f, 0.09f, 0.16f);

@@ -5,7 +5,7 @@
  *    cmake -S . -B build && cmake --build build
  *  ou:
  *    gcc -std=c99 -O2 -Wall -Wextra -o flappy_parry_gl src/arquivos.c src/audio.c \
- *        src/desenho.c src/fonte.c src/jogo.c src/main.c src/ordenacao.c \
+ *        src/demo.c src/desenho.c src/fonte.c src/jogo.c src/main.c src/ordenacao.c \
  *        src/render.c src/texturas.c src/util.c -Isrc -Istb \
  *        $(pkg-config --cflags --libs sdl2) -lGL -lm
  * ===================================================================== */
@@ -19,6 +19,7 @@
 
 #include "arquivos.h"
 #include "audio.h"
+#include "demo.h"
 #include "jogo.h"
 #include "ordenacao.h"
 #include "render.h"
@@ -32,6 +33,8 @@
 typedef struct {
     int selftest;           /* roda a bateria de testes sem janela        */
     int tela_cheia;         /* abre direto em tela cheia                  */
+    int demo;               /* inicia o piloto automatico (modo demo)     */
+    int demo_bench;         /* roda a bateria headless do piloto          */
 } Opcoes;
 
 static Opcoes opcoes;
@@ -45,6 +48,10 @@ static void ler_argumentos(int argc, char **argv) {
         } else if (!strcmp(argv[i], "--tela-cheia") ||
                    !strcmp(argv[i], "--fullscreen")) {
             opcoes.tela_cheia = 1;
+        } else if (!strcmp(argv[i], "--demo")) {
+            opcoes.demo = 1;
+        } else if (!strcmp(argv[i], "--demo-bench")) {
+            opcoes.demo_bench = 1;
         } else {
             fprintf(stderr, "Argumento ignorado: %s\n", argv[i]);
         }
@@ -265,11 +272,16 @@ int main(int argc, char **argv) {
     float acumulador = 0.0f;
     int janela_w = VW, janela_h = VH;
     int ultimo_w = VW, ultimo_h = VH;
+    Demo demo;
+    int demo_ativo;
 
     ler_argumentos(argc, argv);
     memset(&jogo, 0, sizeof jogo);
+    memset(&demo, 0, sizeof demo);
+    demo_ativo = opcoes.demo;
 
     if (opcoes.selftest) return executar_selftest();
+    if (opcoes.demo_bench) return demo_benchmark(600.0f);
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
         fprintf(stderr, "Erro SDL_Init: %s\n", SDL_GetError());
@@ -321,6 +333,11 @@ int main(int argc, char **argv) {
     }
 
     jogo.rng = 0xC0FFEEu;
+
+    if (demo_ativo) {
+        demo_reiniciar(&demo, &jogo);
+        tela = TELA_JOGO;
+    }
 
     relogio_anterior = SDL_GetPerformanceCounter();
 
@@ -429,6 +446,13 @@ int main(int argc, char **argv) {
                     break;
 
                 case TELA_JOGO:
+                    if (demo_ativo &&
+                        ev.key.keysym.sym != SDLK_p &&
+                        ev.key.keysym.sym != SDLK_ESCAPE &&
+                        ev.key.keysym.sym != SDLK_q) {
+                        /* no modo demo o piloto controla o passaro */
+                        break;
+                    }
                     if (ev.key.keysym.sym == SDLK_SPACE ||
                         ev.key.keysym.sym == SDLK_w ||
                         ev.key.keysym.sym == SDLK_UP) {
@@ -497,13 +521,15 @@ int main(int argc, char **argv) {
             {
                 int passos = 0;
                 while (acumulador >= 1.0f / 120.0f && passos < 12) {
+                    if (demo_ativo && tela == TELA_JOGO)
+                        demo_decidir(&demo, &jogo, 1.0f / 120.0f);
                     jogo_atualizar(&jogo, 1.0f / 120.0f);
                     acumulador -= 1.0f / 120.0f;
                     passos++;
                 }
             }
 
-            if (!jogo.passaro.vivo && !jogo.pontuacao_salva) {
+            if (!demo_ativo && !jogo.passaro.vivo && !jogo.pontuacao_salva) {
                 jogo.pontuacao_salva = 1;
                 {
                     int melhor = jogo.sessao_melhor_pontos;
@@ -518,9 +544,13 @@ int main(int argc, char **argv) {
                 }
             }
 
-            if (tela == TELA_JOGO && !jogo.passaro.vivo &&
-                jogo.pontuacao_salva && jogo.morte_timer <= 0.0f)
+            if (demo_ativo) {
+                if (!jogo.passaro.vivo && jogo.morte_timer <= 0.0f)
+                    demo_reiniciar(&demo, &jogo);
+            } else if (tela == TELA_JOGO && !jogo.passaro.vivo &&
+                       jogo.pontuacao_salva && jogo.morte_timer <= 0.0f) {
                 tela = TELA_FIM;
+            }
         }
 
         /* ------------------ render ------------------ */

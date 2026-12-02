@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35689709/README.md)
 # Flappy Parry — Edição OpenGL
 
 Uma releitura medieval do clássico "Flappy" feita em **C99 + SDL2 + OpenGL**. Você é um pássaro-cavaleiro de elmo e escudo dourados que cruza muralhas de pedra enquanto rebate pedras de catapulta com um **parry circular de 360°**.
@@ -102,6 +101,7 @@ FlappyParry-OpenGL/
 ├── src/
 │   ├── main.c                # SDL2, janela, loop, máquina de estados
 │   ├── jogo.c/.h             # física, muralhas, pedras, parry, colisões
+│   ├── demo.c/.h             # piloto especialista (modo demonstração)
 │   ├── render.c/.h           # cena, HUD, menu, ranking, telas
 │   ├── texturas.c/.h         # texturas procedurais + carga do sprite
 │   ├── desenho.c/.h          # primitivas OpenGL (retângulos, anéis, ...)
@@ -115,3 +115,46 @@ FlappyParry-OpenGL/
 ├── CMakeLists.txt
 └── Makefile
 ```
+
+---
+
+## Argumentos de linha de comando
+
+O executável aceita as seguintes opções:
+
+```
+# Abrir direto em tela cheia (ou --fullscreen)
+./build/flappy_parry_gl --tela-cheia
+
+# Teste de lógica sem abrir janela (QuickSort + simulação)
+./build/flappy_parry_gl --selftest
+
+# Modo demonstração: o piloto especialista joga sozinho
+./build/flappy_parry_gl --demo
+
+# Bateria headless do piloto (10 min, imprime o relatório)
+./build/flappy_parry_gl --demo-bench
+```
+
+O `--selftest` valida o QuickSort e simula 120 s de partida com piloto
+automático interno, imprimindo mortes, melhor pontuação e parries.
+
+O `--demo` inicia direto no jogo com o piloto especialista no controle. A
+partida usa uma semente fixa (`DEMO_SEED`), então a demonstração é
+reproduzível e sobrevive por dezenas de minutos; ao morrer, ela recomeça
+sozinha. O modo demo não grava ranking nem o último jogador.
+
+O `--demo-bench` roda o mesmo piloto sem janela por 10 minutos e imprime
+mortes por causa, melhor vida, melhor pontuação e parries. A semente pode ser
+trocada com a variável de ambiente `DEMO_SEED`.
+
+Qualquer outro argumento é ignorado com aviso em `stderr`.
+
+---
+
+## Créditos
+
+- Sprite do pássaro: `Passaro/sprite_sheet.png` do projeto original.
+- Fonte bitmap 8x8: domínio público.
+- Mecânicas e inspiração: projeto `Projeto Final/` (Flappy Parry em console).
+- Este projeto usa apenas SDL2, OpenGL e `stb_image.h`.
