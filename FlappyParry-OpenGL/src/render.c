@@ -856,8 +856,6 @@ void render_fim(const Jogo *j) {
 
     fonte_centro(cx, y + 360, 2, cor_rgba(122, 45, 32, 1), "ENTER   NOVA PARTIDA");
     fonte_centro(cx, y + 394, 2, marrom(0.9f), "ESC   MENU PRINCIPAL");
-    fonte_centro(cx, y + 440, 1, cor_rgba(90, 70, 45, 1),
-                 "DICA: o anel do parry protege os 360 graus ao redor do passaro.");
 }
 
 /* ------------------------------------------------------------------ */
